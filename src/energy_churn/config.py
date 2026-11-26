@@ -1,0 +1,44 @@
+"""Central naming for Unity Catalog objects.
+
+One place to change catalog/schema names, so notebooks and jobs never hardcode them.
+Override via environment variables (e.g. a separate catalog for dev vs prod).
+"""
+
+import os
+
+CATALOG = os.getenv("ENERGY_CHURN_CATALOG", "workspace")
+
+# Medallion layers as separate schemas -> permissions & retention can differ per layer.
+SCHEMAS = {
+    "bronze": "churn_bronze",  # raw, as-delivered
+    "silver": "churn_silver",  # cleaned, typed, deduplicated
+    "gold": "churn_gold",  # customer-level features
+    "ml": "churn_ml",  # scores, monitoring results, registered models
+}
+
+LANDING_VOLUME = "landing"  # raw files land here (inside the bronze schema)
+
+RAW_FILES = {
+    "client": "client_data.csv",
+    "price": "price_data.csv",
+}
+
+MODEL_NAME = "churn_model"
+
+
+def table(layer: str, name: str) -> str:
+    """Fully qualified three-part table name, e.g. workspace.churn_silver.client."""
+    if layer not in SCHEMAS:
+        raise ValueError(f"Unknown layer {layer!r}; expected one of {sorted(SCHEMAS)}")
+    return f"{CATALOG}.{SCHEMAS[layer]}.{name}"
+
+
+def landing_path(filename: str = "") -> str:
+    """Path of a file in the landing Unity Catalog Volume."""
+    base = f"/Volumes/{CATALOG}/{SCHEMAS['bronze']}/{LANDING_VOLUME}"
+    return f"{base}/{filename}" if filename else base
+
+
+def model_uri_name() -> str:
+    """Three-part Unity Catalog model name used by the MLflow registry."""
+    return f"{CATALOG}.{SCHEMAS['ml']}.{MODEL_NAME}"

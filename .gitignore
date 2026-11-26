@@ -1,0 +1,40 @@
+# --- Data: never commit raw or derived data ---
+data/
+*.csv
+*.parquet
+*.xlsx
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+.databrickscfg
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Local Spark / MLflow artifacts ---
+spark-warehouse/
+metastore_db/
+derby.log
+mlruns/
+mlartifacts/
+
+# --- Databricks CLI / bundles ---
+.databricks/
+
+# --- IDE / OS ---
+.vscode/
+.idea/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
