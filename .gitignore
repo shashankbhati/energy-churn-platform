@@ -38,3 +38,6 @@ mlartifacts/
 .ipynb_checkpoints/
 .DS_Store
 Thumbs.db
+
+# Local copy of the Kaggle download
+DATA Kaggle/
