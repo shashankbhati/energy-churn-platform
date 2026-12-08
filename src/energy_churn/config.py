@@ -25,6 +25,10 @@ RAW_FILES = {
 
 MODEL_NAME = "churn_model"
 
+# Snapshot date: features may only use information known BEFORE this date.
+# The label is "churned in the 3 months after it" (Jan-Mar 2016); prices cover 2015.
+REFERENCE_DATE = "2016-01-01"
+
 
 def table(layer: str, name: str) -> str:
     """Fully qualified three-part table name, e.g. workspace.churn_silver.client."""
