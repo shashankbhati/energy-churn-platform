@@ -133,11 +133,13 @@ for name, make_model in MODELS.items():
         signature = infer_signature(
             test[features].head(100), model.predict(test[features].head(100))
         )
-        mlflow.sklearn.log_model(
+        # Keep the returned URI: works for MLflow 2 (runs:/...) and MLflow 3 (models:/...).
+        model_info = mlflow.sklearn.log_model(
             model, "model", signature=signature, input_example=test[features].head(3)
         )
         results[name] = {
             "run_id": run.info.run_id,
+            "model_uri": model_info.model_uri,
             "model": model,
             "score": score,
             "profit": profit,
@@ -246,7 +248,7 @@ print(sv.loc[top_id].sort_values(key=abs, ascending=False).head(8).round(3).to_s
 
 # COMMAND ----------
 
-mv = mlflow.register_model(f"runs:/{best_res['run_id']}/model", MODEL_NAME)
+mv = mlflow.register_model(best_res["model_uri"], MODEL_NAME)
 client = MlflowClient()
 client.set_registered_model_alias(MODEL_NAME, "champion", mv.version)
 for k, v in {
