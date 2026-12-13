@@ -1,17 +1,19 @@
 repos:
-  # ruff from the project's own environment (pinned in pyproject.toml), so local
-  # hooks, editor and CI always use the same version and rules.
+  # pre-commit builds its own env with exactly the ruff version pinned in pyproject.toml,
+  # so hooks work without an activated venv and match the editor and CI.
   - repo: local
     hooks:
       - id: ruff
         name: ruff
         entry: ruff check --fix
-        language: system
+        language: python
+        additional_dependencies: [ruff==0.17.6]
         types: [python]
       - id: ruff-format
         name: ruff-format
         entry: ruff format
-        language: system
+        language: python
+        additional_dependencies: [ruff==0.17.6]
         types: [python]
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
