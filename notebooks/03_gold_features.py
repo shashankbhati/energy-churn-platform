@@ -16,6 +16,7 @@ from pyspark.sql import functions as F
 
 from energy_churn import config
 from energy_churn import quality as dq
+from energy_churn.delta_io import write_snapshot
 from energy_churn.features import churn_labels, customer_features
 
 REF = config.REFERENCE_DATE
@@ -59,14 +60,15 @@ display(
 
 # COMMAND ----------
 
+# One snapshot per reference_date: re-running this month replaces only this month.
 for name, df, comment in [
-    ("customer_features", features, f"Customer features as of {REF}; one row per id; no label."),
-    ("churn_labels", labels, f"Churn within 3 months after {REF}; join on id + reference_date."),
+    ("customer_features", features, "Customer features per snapshot (reference_date); no label."),
+    ("churn_labels", labels, "Churn within 3 months after reference_date; join on id + date."),
 ]:
     target = config.table("gold", name)
-    df.write.format("delta").mode("overwrite").option("overwriteSchema", "true").saveAsTable(target)
-    spark.sql(f"COMMENT ON TABLE {target} IS '{comment}'")
-    print(f"{target}: {spark.table(target).count():,} rows, {len(df.columns)} columns")
+    write_snapshot(spark, df, target, REF, comment)
+    n = spark.table(target).filter(F.col("reference_date") == REF).count()
+    print(f"{target} @ {REF}: {n:,} rows, {len(df.columns)} columns")
 
 # COMMAND ----------
 

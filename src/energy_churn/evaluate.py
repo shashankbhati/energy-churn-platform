@@ -101,3 +101,13 @@ def campaign_profit_table(
             }
         )
     return pd.DataFrame(rows)
+
+
+def customer_value(net_margin: pd.Series, value_years: float) -> np.ndarray:
+    """Value of keeping a customer: their net margin over `value_years` (negatives -> 0)."""
+    return (net_margin.clip(lower=0).fillna(0) * value_years).to_numpy()
+
+
+def best_campaign_depth(profit_table: pd.DataFrame) -> pd.Series:
+    """The row (depth / score threshold) with the highest expected profit."""
+    return profit_table.loc[profit_table["profit"].idxmax()]

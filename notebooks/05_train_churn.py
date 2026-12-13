@@ -34,6 +34,9 @@ from energy_churn.evaluate import (
     classification_metrics,
     lift_table,
 )
+from energy_churn.evaluate import (
+    customer_value as value_of_customer,
+)
 from energy_churn.explain import global_importance, shap_values, top_reasons
 from energy_churn.train import (
     LABEL,
@@ -75,16 +78,12 @@ print(f"{len(num)} numeric + {len(cat)} categorical features")
 
 # COMMAND ----------
 
-ECON = {
-    "contact_cost": 5.0,  # EUR per contact (call centre / outbound mix)
-    "offer_cost": 20.0,  # EUR retention discount per contacted customer
-    "save_rate": 0.30,  # share of contacted churners who stay thanks to the offer
-    "value_years": 2,  # a saved customer is worth this many years of net margin
-}
+ECON = config.CAMPAIGN  # shared with the retraining notebook
+print(ECON)
 
 
-def customer_value(frame: pd.DataFrame) -> pd.Series:
-    return frame["net_margin"].clip(lower=0).fillna(0) * ECON["value_years"]
+def customer_value(frame: pd.DataFrame):
+    return value_of_customer(frame["net_margin"], ECON["value_years"])
 
 
 # COMMAND ----------
@@ -120,7 +119,7 @@ for name, make_model in MODELS.items():
         profit = campaign_profit_table(
             test[LABEL].to_numpy(),
             score,
-            customer_value(test).to_numpy(),
+            customer_value(test),
             ECON["contact_cost"],
             ECON["offer_cost"],
             ECON["save_rate"],
