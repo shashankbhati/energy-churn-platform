@@ -23,7 +23,7 @@ dependencies = [
 dev = [
     "pyspark==3.5.5",
     "pytest>=8.0",
-    "ruff>=0.8",
+    "ruff==0.17.6",  # same version locally, in pre-commit and in CI
     "pre-commit>=3.7",
     "ipykernel>=6.29",
 ]
