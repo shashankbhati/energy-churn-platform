@@ -134,6 +134,6 @@ pytest
 - **Out-of-time validation:** train on older snapshots, validate on the latest labeled month. Monitor realised lift once labels arrive.
 - **Uplift modelling with A/B holdouts:** the churn model predicts *who will leave*, not *who can be saved*. Keep a random holdout in every campaign to measure the true effect, then target persuadable customers rather than "sure things" and "lost causes".
 - **Feature store and scale:** a Databricks Feature Store / UC feature tables, PSI computed in Spark (`approxQuantile`) instead of pandas.
-- **Deployment as code:** Databricks Asset Bundles for jobs, dev/prod catalogs, service principals, secrets in Key Vault.
+- **Azure deployment:** ADLS Gen2, Data Factory, Key Vault, service principals, dev/prod workspaces deployed with Asset Bundles. See [docs/azure_architecture.md](docs/azure_architecture.md).
 - **Fairness and governance:** check score distributions across customer groups. Document the model in a model card ([docs/model_card.md](docs/model_card.md)). Get human sign-off on promotion.
 - **Migration from SAS:** replicate first, run in parallel, compare scores, then improve. See [docs/sas_migration.md](docs/sas_migration.md).
